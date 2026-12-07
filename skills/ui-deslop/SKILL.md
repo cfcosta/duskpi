@@ -3,25 +3,7 @@ name: ui-deslop
 description: Find and remove LLM "UI slop" from interfaces, i.e. unmotivated visual flourish and copy that announce effort instead of helping the user. Catalogues eight smells (monospace eyebrows, context leakage into copy, pulsing badges and fake telemetry, purple/aurora gradients, fingernail cards and card inception, emoji decoration, performative marketing copy, and the second-order "tasteful AI" oatmeal-and-serif look) with fixes and a pre-ship checklist. Use when reviewing, building, or restyling a UI, page, component, or its copy, or when the user says a UI "looks AI-generated" or asks to deslop it.
 ---
 
-# ui-deslop: make every pixel motivated
-
-Source: [LLM UI Smells & How to Avoid Them](https://gist.github.com/birep/bb865b2799d3f86d55fde62d7911afbb).
-
-## How to use this skill
-
-**Reviewing an existing UI** (code, screenshot, or live page):
-
-1. Read the markup, styles, and every user-facing string. If you can render it, look at it.
-2. Walk the eight smells in section 3. For each hit, record the location (`file:line` or the on-screen element), the smell, and the concrete fix.
-3. Run the checklist in section 4 over the whole screen.
-4. Apply the fixes unless the user asked only for a review. Cut first; add nothing new to replace a cut flourish unless it carries state or hierarchy.
-5. Report what you removed or rewrote, grouped by smell. Do not pad the report with smells that did not occur.
-
-**Building or restyling a UI:** treat section 3 as a list of defaults to refuse, and run section 4 before you hand the work back.
-
-Do not over-correct. Removing slop means removing unmotivated choices, not stripping every color, border, and animation. A badge that reports a real error, an animation on an in-flight process, or a card that groups a real unit of content all stay. And do not swap one cliché for another (see Smell 8).
-
----
+# LLM UI Smells & How to Avoid Them
 
 > _"The worst thing you can have in cinema is an unmotivated camera move. If you're panning across a scene, you better be following something moving through it, and that thing must have importance to the story. Otherwise, it's just 'Look at me, I'm a director' bullshit. A dolly-zoom that doesn't convey vertigo is just a director showing off a trick."_
 
@@ -46,11 +28,11 @@ If an element does not help a user understand what the tool does, where they are
 
 Understanding the root cause helps you diagnose and prevent it:
 
-1. **Distributional Convergence (The "Statistical Mean"):**
+1. **Distributional Convergence (The "Statistical Mean"):**  
    LLMs generate the most probable next token. Unconstrained, an LLM's visual choices converge on the statistical average of every generic Tailwind/Dribbble/tutorial page scraped between 2019 and 2024: purple gradients, rounded cards, Inter font, 3-column feature grids.
-2. **The RLHF "Flamboyance" Trap:**
+2. **The RLHF "Flamboyance" Trap:**  
    Models are tuned using human feedback. Evaluators rating responses quickly tend to reward output that _looks_ high-effort, flashy, and complete at a glance. Flashy marketing fluff, decorative badges, and whiz-bang styling score higher with hasty reviewers than quiet, functional restraint.
-3. **Context Leakage (The Agent "Thinking Out Loud" on the Canvas):**
+3. **Context Leakage (The Agent "Thinking Out Loud" on the Canvas):**  
    When an LLM is prompted with implementation details, instructions, or goals, it frequently bleeds that internal prompt context into user-facing copy and decorative headers. A developer says _"Make this run client-side in the browser"_, and the LLM plasters _"100% Client-Side WebAssembly Processing"_ across the header.
 
 ---
