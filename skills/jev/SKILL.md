@@ -30,13 +30,13 @@ Use Jev when code needs a fast, structured judgment about text, JSON records, or
 
 Signs that a codebase can use Jev: code asks an LLM for JSON, then parses and retries. Regexes or keyword lists try to find meaning. The same input gets different LLM answers. A person reads each item to decide what to do.
 
-| Do not use Jev for | Use |
-| - | - |
-| Text generation | An LLM |
-| Arithmetic, counts, dates, number comparison, lookups, policy rules | Code |
-| Multi-step reasoning ("analyze and decide") | Atomic questions, or a reasoning model |
-| Free-form extraction | Code or an LLM gives candidates. A Choice selects one. |
-| A decision that code can make reliably | Code. Tell the user that Jev is not necessary. |
+| Do not use Jev for                                                  | Use                                                    |
+| ------------------------------------------------------------------- | ------------------------------------------------------ |
+| Text generation                                                     | An LLM                                                 |
+| Arithmetic, counts, dates, number comparison, lookups, policy rules | Code                                                   |
+| Multi-step reasoning ("analyze and decide")                         | Atomic questions, or a reasoning model                 |
+| Free-form extraction                                                | Code or an LLM gives candidates. A Choice selects one. |
+| A decision that code can make reliably                              | Code. Tell the user that Jev is not necessary.         |
 
 A request takes approximately 100–150 ms. The price is $0.042 for each million input tokens. Output tokens are free. All questions in a request run in parallel against one read of the state.
 
@@ -74,12 +74,12 @@ To review Jev code, use sections 2, 4–8, and 12 as the checklist.
 
 ## 4. Question types
 
-| Type | Use for | Request | Answer |
-| - | - | - | - |
-| Choice | One option from an unordered set | `instructions`, `criteria`: option name → description or `null` | `choice`, `probabilities` (sum is 1), `confidence` |
-| Score | A position on a described scale | `instructions`, `criteria`: 2–10 levels, low to high | `score` (0 to n−1), `probabilities`, `legend`, `confidence` |
-| Noul | A yes/no proposition | `instructions`, optional `criteria` `{true, false}` | `noul` = P(yes) |
-| Box | The location of one object in an image | `instructions` only | `box` `{top, bottom, left, right}` as fractions, `confidence` |
+| Type   | Use for                                | Request                                                         | Answer                                                        |
+| ------ | -------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------- |
+| Choice | One option from an unordered set       | `instructions`, `criteria`: option name → description or `null` | `choice`, `probabilities` (sum is 1), `confidence`            |
+| Score  | A position on a described scale        | `instructions`, `criteria`: 2–10 levels, low to high            | `score` (0 to n−1), `probabilities`, `legend`, `confidence`   |
+| Noul   | A yes/no proposition                   | `instructions`, optional `criteria` `{true, false}`             | `noul` = P(yes)                                               |
+| Box    | The location of one object in an image | `instructions` only                                             | `box` `{top, bottom, left, right}` as fractions, `confidence` |
 
 - Select the type that maps directly to code: a Choice to a switch, a Score to a threshold or a weight, a Noul to an `if`.
 - A Choice always selects an option, also when no option is correct. If the list can miss an input, add a companion Noul ("Does `message` name one of `products`?"). Use the Choice only when the Noul is a clear yes. This works better than an `other` option, which takes probability from the real options. Use a `none` option only when "not stated" is a frequent, real answer.
@@ -174,43 +174,52 @@ The state is the data that an expert reads before a judgment. It is a string, a 
 
 Combine answers with a method that agrees with the decision:
 
-| Method | Use for |
-| - | - |
-| min | The parts of one result (date parts, function arguments) |
-| max | Independent rule checks. One strong flag must not disappear in an average. |
-| mean | Different wordings of one judgment, or a series of similar items |
-| Weighted sum | Dimensions to trade against each other |
-| Separate thresholds | Independent reasons to act |
-| Ordered rules, first match | Safety checks first (injection before relevance) |
-| Branch | One answer selects which answer is the risk |
+| Method                     | Use for                                                                    |
+| -------------------------- | -------------------------------------------------------------------------- |
+| min                        | The parts of one result (date parts, function arguments)                   |
+| max                        | Independent rule checks. One strong flag must not disappear in an average. |
+| mean                       | Different wordings of one judgment, or a series of similar items           |
+| Weighted sum               | Dimensions to trade against each other                                     |
+| Separate thresholds        | Independent reasons to act                                                 |
+| Ordered rules, first match | Safety checks first (injection before relevance)                           |
+| Branch                     | One answer selects which answer is the risk                                |
 
 Keep the raw answers. Then you can change thresholds without new requests.
 
 Minimal request (`POST https://api.typesafe.ai/v1/systemone`, `Authorization: Bearer $TYPESAFE_API_KEY`):
 
 ```json
-{"model": "jev-1.14.0",
- "state": {"ticket": "Our API returns 500 errors and we cannot take orders."},
- "questions": {
-   "team": {"type": "choice", "instructions": "Which team must handle `ticket`?",
-            "criteria": {"billing": "Payment issues", "technical": "Bugs or integration problems"}},
-   "frustration": {"type": "score", "instructions": "How frustrated is the customer in `ticket`?",
-                   "criteria": ["Calm, only facts", "Frustrated but civil", "Very angry"]},
-   "urgent": {"type": "noul", "instructions": "`ticket` shows urgency"}}}
+{
+  "model": "jev-1.14.0",
+  "state": { "ticket": "Our API returns 500 errors and we cannot take orders." },
+  "questions": {
+    "team": {
+      "type": "choice",
+      "instructions": "Which team must handle `ticket`?",
+      "criteria": { "billing": "Payment issues", "technical": "Bugs or integration problems" }
+    },
+    "frustration": {
+      "type": "score",
+      "instructions": "How frustrated is the customer in `ticket`?",
+      "criteria": ["Calm, only facts", "Frustrated but civil", "Very angry"]
+    },
+    "urgent": { "type": "noul", "instructions": "`ticket` shows urgency" }
+  }
+}
 ```
 
 Response: `{"model": "jev-1.14.0", "answers": {"team": {"type": "choice", "choice": "technical", "confidence": 1.0, "probabilities": {...}}, "frustration": {"type": "score", "score": 0.67, "confidence": 0.5, "legend": {"0": ...}, "probabilities": {"0": 0.33, "1": 0.67, "2": 0.0}}, "urgent": {"type": "noul", "noul": 0.99}}, "usage": {"input_tokens": 428, "output_tokens": 73}}`. Score keys are strings on the wire.
 
 ## 8. Answers and thresholds
 
-| Code needs to know | Read |
-| - | - |
-| The best option, with no gate | `choice`, or the Score `score` |
-| If it can act on a yes/no | `noul`. Start with yes > 0.7 and no < 0.3. Give 0.3–0.7 its own outcome. |
-| If it can act on a Choice | `probabilities[choice]`. A gate at 0.9 means "less than 10% risk of an incorrect option". |
-| If a second option is close | The ratio of the top probability to the second probability |
-| The side of a Score boundary | The sum of the level probabilities on that side |
-| If a Score answer is settled | The Score `confidence` |
+| Code needs to know            | Read                                                                                      |
+| ----------------------------- | ----------------------------------------------------------------------------------------- |
+| The best option, with no gate | `choice`, or the Score `score`                                                            |
+| If it can act on a yes/no     | `noul`. Start with yes > 0.7 and no < 0.3. Give 0.3–0.7 its own outcome.                  |
+| If it can act on a Choice     | `probabilities[choice]`. A gate at 0.9 means "less than 10% risk of an incorrect option". |
+| If a second option is close   | The ratio of the top probability to the second probability                                |
+| The side of a Score boundary  | The sum of the level probabilities on that side                                           |
+| If a Score answer is settled  | The Score `confidence`                                                                    |
 
 `confidence` shows how concentrated the distribution is. It is not the probability that the answer is correct.
 
